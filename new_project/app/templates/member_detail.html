@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ member.name }}'s loans</h1>
+<div class="card"><table><tr><th>ID</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Returned</th></tr>
+{% for loan in loans %}<tr><td>{{ loan.id }}</td><td>{{ loan.title }}</td><td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td><td>{{ loan.return_date or "-" }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

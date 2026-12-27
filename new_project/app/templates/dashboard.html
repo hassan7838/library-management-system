@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="stats">
+  <div class="card"><span>Books</span><strong>{{ books }}</strong></div>
+  <div class="card"><span>Members</span><strong>{{ members }}</strong></div>
+  <div class="card"><span>Active loans</span><strong>{{ active_loans }}</strong></div>
+  <div class="card"><span>Overdue</span><strong>{{ overdue }}</strong></div>
+</section>
+{% endblock %}

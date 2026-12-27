@@ -1,0 +1,16 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.pylint",
+    "ms-python.flake8",
+    "SonarSource.sonarlint-vscode",
+    "ryanluker.vscode-coverage-gutters",
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    "bierner.markdown-mermaid",
+    "hediet.vscode-drawio",
+    "qwtel.sqlite-viewer",
+    "tintinweb.graphviz-interactive-preview"
+  ]
+}

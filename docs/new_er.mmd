@@ -1,0 +1,19 @@
+erDiagram
+  books {
+    INTEGER id PK
+    TEXT title NOT_NULL
+    TEXT author NOT_NULL
+    INTEGER copies NOT_NULL
+  }
+  loans {
+    INTEGER id PK
+    INTEGER book_id FK NOT_NULL
+    INTEGER member_id FK NOT_NULL
+    TEXT issue_date NOT_NULL
+    TEXT due_date NOT_NULL
+    TEXT return_date
+  }
+  members {
+    INTEGER id PK
+    TEXT name NOT_NULL
+  }

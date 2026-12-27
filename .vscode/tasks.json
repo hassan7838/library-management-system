@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Run OLD app","type":"shell","command":"cd library-reengineering && .venv/bin/python old_project/main.py --db /tmp/old-library.db","problemMatcher":[]},
+    {"label":"Run NEW app","type":"shell","command":"cd library-reengineering && .venv/bin/python -m uvicorn new_project.app.main:app --reload --app-dir .","problemMatcher":[]},
+    {"label":"Test OLD","type":"shell","command":"cd library-reengineering && .venv/bin/python -m pytest old_project/tests -q","problemMatcher":[]},
+    {"label":"Test NEW","type":"shell","command":"cd library-reengineering && .venv/bin/python -m pytest new_project/tests -q","problemMatcher":[]},
+    {"label":"Coverage NEW","type":"shell","command":"cd library-reengineering && .venv/bin/python -m pytest new_project/tests --cov=new_project/app --cov-report=term-missing","problemMatcher":[]},
+    {"label":"Analyse OLD","type":"shell","command":"cd library-reengineering && tools/analyse.sh","problemMatcher":[]},
+    {"label":"Analyse NEW","type":"shell","command":"cd library-reengineering && tools/analyse.sh","problemMatcher":[]},
+    {"label":"Compare behaviour","type":"shell","command":"cd library-reengineering && .venv/bin/python compare_behaviour.py","problemMatcher":[]},
+    {"label":"Generate docs","type":"shell","command":"cd library-reengineering && .venv/bin/pdoc new_project/app -o new_project/docs_html","problemMatcher":[]},
+    {"label":"Generate diagrams","type":"shell","command":"cd library-reengineering && pyreverse -o png -p library new_project/app","problemMatcher":[]},
+    {"label":"Generate ER diagram","type":"shell","command":"cd library-reengineering && .venv/bin/python tools/make_er.py /tmp/old-library.db new_project/library.db --out docs","problemMatcher":[]}
+  ]
+}

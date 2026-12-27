@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Loans</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if success %}<p class="success">{{ success }}</p>{% endif %}
+<div class="card">
+  <table><tr><th>ID</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th></tr>
+  {% for loan in loans %}<tr><td>{{ loan.id }}</td><td>{{ loan.title }}</td><td>{{ loan.name }}</td><td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td><td>{{ loan.return_date or "-" }}</td></tr>{% endfor %}
+  </table>
+  <form method="post" action="/returns"><label>Loan ID<input name="loan_id" type="number" required></label><button>Return</button></form>
+</div>
+{% endblock %}
