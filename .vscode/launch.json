@@ -1,7 +1,0 @@
-{
-  "version":"0.2.0",
-  "configurations":[
-    {"name":"Run OLD app","type":"debugpy","request":"launch","program":"${workspaceFolder}/library-reengineering/old_project/main.py","args":["--db","/tmp/old-library.db"],"console":"integratedTerminal"},
-    {"name":"Run NEW app","type":"debugpy","request":"launch","module":"uvicorn","args":["new_project.app.main:app","--reload","--app-dir","${workspaceFolder}/library-reengineering"],"console":"integratedTerminal","cwd":"${workspaceFolder}/library-reengineering"}
-  ]
-}

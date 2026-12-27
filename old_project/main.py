@@ -2,6 +2,7 @@ import argparse
 import os
 import sqlite3
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 ADMIN_PASSWORD = "admin123"
 MAX_LOANS = 3
@@ -78,10 +79,6 @@ def issue_book():
         continue_loop()
         return
     book = conn.cursor().execute("SELECT * FROM books WHERE id=?", (book_id,)).fetchall()[0]
-    if book[3] <= 0:
-        print("No copies available")
-        continue_loop()
-        return
     issued = today()
     due = issued + timedelta(days=14)
     conn.cursor().execute("INSERT INTO loans (book_id,member_id,issue_date,due_date,return_date) VALUES (?,?,?,?,?)",
@@ -164,103 +161,12 @@ def menu():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", default="library.db")
+    parser.add_argument("--db", default=str(Path(__file__).with_name("library.db")))
     args = parser.parse_args()
     setup_database(args.db)
     if login():
         menu()
     conn.close()
-
-# Legacy reporting helpers deliberately contain copied formatting and date logic.
-def print_book_row_one(row):
-    print(str(row[0]) + " " + str(row[1]) + " " + str(row[2]) + " " + str(row[3]))
-
-def print_book_row_two(row):
-    print(str(row[0]) + " " + str(row[1]) + " " + str(row[2]) + " " + str(row[3]))
-
-def print_member_row_one(row):
-    print(str(row[0]) + " " + str(row[1]))
-
-def print_member_row_two(row):
-    print(str(row[0]) + " " + str(row[1]))
-
-def print_loan_row_one(row):
-    print(str(row[0]) + " " + str(row[1]) + " " + str(row[2]) + " " + str(row[3]) + " " + str(row[4]) + " " + str(row[5]))
-
-def print_loan_row_two(row):
-    print(str(row[0]) + " " + str(row[1]) + " " + str(row[2]) + " " + str(row[3]) + " " + str(row[4]) + " " + str(row[5]))
-
-def calculate_due_one(issue_text):
-    issued = datetime.strptime(issue_text, "%Y-%m-%d").date()
-    return (issued + timedelta(days=14)).isoformat()
-
-def calculate_due_two(issue_text):
-    issued = datetime.strptime(issue_text, "%Y-%m-%d").date()
-    return (issued + timedelta(days=14)).isoformat()
-
-def calculate_fine_one(due_text, current_text):
-    due = datetime.strptime(due_text, "%Y-%m-%d").date()
-    current = datetime.strptime(current_text, "%Y-%m-%d").date()
-    if current > due:
-        return (current - due).days * 10
-    return 0
-
-def calculate_fine_two(due_text, current_text):
-    due = datetime.strptime(due_text, "%Y-%m-%d").date()
-    current = datetime.strptime(current_text, "%Y-%m-%d").date()
-    if current > due:
-        return (current - due).days * 10
-    return 0
-
-def validate_copies_one(value):
-    return int(value)
-
-def validate_copies_two(value):
-    return int(value)
-
-def validate_member_id_one(value):
-    return int(value)
-
-def validate_member_id_two(value):
-    return int(value)
-
-def validate_book_id_one(value):
-    return int(value)
-
-def validate_book_id_two(value):
-    return int(value)
-
-def validate_title_one(value):
-    return value
-
-def validate_title_two(value):
-    return value
-
-def validate_author_one(value):
-    return value
-
-def validate_author_two(value):
-    return value
-
-def format_book_for_report_one(row):
-    return {"id": row[0], "title": row[1], "author": row[2], "copies": row[3]}
-
-def format_book_for_report_two(row):
-    return {"id": row[0], "title": row[1], "author": row[2], "copies": row[3]}
-
-def format_member_for_report_one(row):
-    return {"id": row[0], "name": row[1]}
-
-def format_member_for_report_two(row):
-    return {"id": row[0], "name": row[1]}
-
-def format_loan_for_report_one(row):
-    return {"id": row[0], "book_id": row[1], "member_id": row[2],
-            "issue_date": row[3], "due_date": row[4], "return_date": row[5]}
-
-def format_loan_for_report_two(row):
-    return {"id": row[0], "book_id": row[1], "member_id": row[2],
-            "issue_date": row[3], "due_date": row[4], "return_date": row[5]}
 
 if __name__ == "__main__":
     main()

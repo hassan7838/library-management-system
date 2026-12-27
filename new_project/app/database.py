@@ -17,7 +17,8 @@ def create_schema(db_path=None):
       id INTEGER PRIMARY KEY,
       title TEXT NOT NULL CHECK(length(trim(title)) > 0),
       author TEXT NOT NULL CHECK(length(trim(author)) > 0),
-      copies INTEGER NOT NULL CHECK(copies >= 0)
+      copies INTEGER NOT NULL CHECK(copies >= 0),
+      cover TEXT NOT NULL DEFAULT '/static/covers/default.svg'
     );
     CREATE TABLE IF NOT EXISTS members (
       id INTEGER PRIMARY KEY,
@@ -32,5 +33,11 @@ def create_schema(db_path=None):
       return_date TEXT
     );
     """)
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(books)")}
+    if "cover" not in columns:
+        conn.execute(
+            "ALTER TABLE books ADD COLUMN cover TEXT NOT NULL "
+            "DEFAULT '/static/covers/default.svg'"
+        )
     conn.commit()
     conn.close()

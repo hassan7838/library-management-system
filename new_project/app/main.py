@@ -1,7 +1,8 @@
 """FastAPI application entry point."""
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from pathlib import Path
 
 from .config import DATABASE_PATH
 from .database import create_schema

@@ -1,125 +1,117 @@
 # Software Re-engineering Project
 
-**Course:** BSSE, Software Re-engineering  
-**University:** PMAS-Arid Agriculture University Rawalpindi  
-**Student 1:** M. Hassan Tariq 23-ARID-833  
-**Student 2:** Zunera Kamran 23-ARID-874  
-**Submitted to:** Dr. Ruqia Bibi  
+**Project:** Campus Library Manager
+**Course:** BSSE, Software Re-engineering
+**Class:** BSSE 7A
+**University:** PMAS-Arid Agriculture University Rawalpindi
+**Student 1:** M. Hassan Tariq 23-ARID-833
+**Student 2:** Zunera Kamran 23-ARID-874
+**Submitted to:** Dr. Ruqia Bibi
 **Date:** 27 December 2026
 
-## 1. Abstract
-This project compares a legacy-style Campus Library Manager terminal application with a modern web version. The old system provides the same basic library features but contains duplicated code, weak validation, hard-coded credentials, tuple-based data handling and an unconstrained SQLite schema. The new system uses FastAPI, Jinja2, a parameterized repository, service-level business rules and a constrained database. It also adds a librarian login, dashboard, JSON API and interactive API documentation. The work includes characterization tests for the old behavior, unit and web tests for the new behavior, database migration, code analysis, diagrams and a behavior comparison script. Results are reported from commands actually run, including 23 passing tests and 61 percent application coverage. Where the old system was buggy, the comparison marks the behavior as an intentional change instead of a false regression.
+## Abstract
 
-## 2. Introduction
-Software re-engineering is the process of understanding and improving an existing software system while preserving useful behavior and changing poor structure or implementation. It normally combines reverse engineering, redesign and forward engineering. This project uses a small library system because it clearly shows data flows, database constraints and business rules. The goal is not only to rewrite code, but to measure and explain what changed.
+This project demonstrates software re-engineering through a campus library system. It compares a legacy-style terminal program with a web application that keeps the same core tasks: managing books and members, issuing books, recording returns, and finding overdue loans. The old version is a deliberately small course baseline, not a recovered industry system. Its SQL, input handling and business rules are closely mixed, and it lacks basic data validation. The new version separates web routes, business services, database access and configuration. It uses parameterized SQL, database constraints, a librarian login, local book-cover illustrations and a responsive web interface. Both versions have their own SQLite database and seeded sample data. A small walkthrough script reads source code and prints concrete before/after examples for a live presentation. Everything needed for the local demo is included; no external images or CDN are used.
 
-## 3. Honest Scope Note
-The old project is a legacy-style baseline created for this course, not a recovered copy of an industry system. GitHub Copilot was used to generate code and project files. Both students reviewed, ran and can explain the implementation. The modern system is intentionally small, has one librarian role and does not implement production deployment features.
+## 1. Introduction and scope
 
-## 4. Old System (Before)
-The terminal application is in `old_project/main.py` and `old_project/helper.py`. It supports login, book entry/search, member registration, issue/return operations, overdue loans and member loans. It uses SQLite and `input()` menus. Running it requires:
+Software re-engineering examines an existing system, identifies useful behavior and design problems, and changes its structure or technology while retaining intended functionality. This project makes those changes visible by keeping an intentionally legacy-style terminal application alongside a modular web version.
 
-```bash
-.venv/bin/python old_project/main.py --db /tmp/old-library.db
-```
+The old application was written specifically as a course baseline. It is not presented as a real historical or industry system. GitHub Copilot was used to help generate project code and documentation; the students reviewed the result and should be prepared to explain the files in the demonstration.
 
-The demo password in the baseline is `admin123`. The measurement in `METRICS.md` records 531 Python lines across old-project source and tests.
+## 2. System features
 
-## 5. What Was Wrong
-The old code has duplicated continue, row-printing and date logic. `issue_book` and `return_book` mix input, SQL and rules. The global connection and cursor make state difficult to manage. Loans are represented by tuple indexes. Constants are repeated, passwords are source-embedded and search input is concatenated into SQL. The old tests show that blank titles and negative copies are accepted and unknown loan IDs fake success. The database has no foreign keys or meaningful constraints.
+Both versions support:
 
-## 6. Re-engineering Plan
-| Smell | Where found | Refactoring | Result |
-|---|---|---|---|
-| Duplicated code | Continue loops and row printers | Service/repository separation and templates | Less repeated logic |
-| Long method | `issue_book`, `return_book` | Extract validation and fine rules | Smaller service methods |
-| Large module/global state | `main.py` connection/cursor | Modules and app state | Clear responsibilities |
-| Feature envy/primitive obsession | Loan tuple indexes | Loan dataclass conceptually; repository dictionaries | Named domain values |
-| Shotgun surgery | Magic 3, 14 and 10 | `config.py` constants | Rules changed in one place |
-| Message chains | Cursor execute/fetch chains | `LibraryRepository` methods | Readable operations |
-| Unsafe SQL | Search text formatting | Parameterized SQL placeholders | Injection removed |
-| Weak database | Legacy schema | Constraints and foreign keys | Invalid data prevented |
+1. Adding books and copies.
+2. Listing and searching books by title.
+3. Registering members.
+4. Issuing books with a three-active-loan limit and a 14-day loan period.
+5. Returning books and calculating a 10-rupee-per-day overdue fine.
+6. Showing overdue loans.
+7. Showing a member's loans.
+8. Librarian login.
 
-Short before/after examples:
+The web version also provides a dashboard, a responsive catalogue with local SVG book thumbnails, and a JSON API documented at `/docs`.
 
-```python
-# Before
-rows = conn.cursor().execute("SELECT * FROM books WHERE title LIKE '%" + search + "%'").fetchall()
-```
+## 3. Before: terminal baseline
 
-```python
-# After
-return conn.execute("SELECT * FROM books WHERE title LIKE ?", (f"%{search}%",)).fetchall()
-```
+The legacy program is in `old_project/main.py`. It uses a numbered `input()` menu and a global SQLite connection. Several responsibilities share the same functions: for example, the issue flow collects input, checks records, runs SQL, applies loan rules and prints a result. Loan data is read using tuple positions. The fixed password is in the legacy source, and search SQL joins the typed title text into the query string.
 
-```python
-# Before
-fine = (today() - due).days * 10
-```
+The old database has no foreign-key relationships or validation constraints. In a demo, it can accept invalid titles or copy counts, issue unavailable books, and report a successful return for an unknown loan. These defects are retained to make the comparison meaningful.
 
-```python
-# After
-def calculate_fine(self, due_date, today):
-    return max(0, (today - due).days) * FINE_PER_DAY
-```
-
-## 7. New System (After)
-The new application has FastAPI routes, Jinja2 templates, static CSS, SQLite, dataclasses, repository SQL, service rules and hashed password comparison. The app is run with:
+Start it with:
 
 ```bash
-.venv/bin/python -m uvicorn new_project.app.main:app --app-dir . --reload
+./run_old.sh
 ```
-The web pages are login, dashboard, books, members, issue, loans and member detail. API docs are at `/docs`.
 
-## 8. Before/After Metrics
-Real values are in `METRICS.md`: old Pylint 6.92/10, new 8.64/10; old Flake8 131 issues, new 95; old average Radon complexity A 1.65, new A 2.09; 12 old tests passed and 11 new tests passed.
+Its database is `old_project/library.db`.
 
-## 9. Behaviour Preservation and Changes
-| Scenario | Old result | New result | Classification |
-|---|---|---|---|
-| Normal issue/return | Copies and active loans updated | Same database result | Same |
-| Fourth loan | Denied at 3 active loans | Same limit | Same |
-| 20-day return | 60 fine | 60 fine | Same |
-| No copies | Bug: issue allowed | Issue denied | Intentional change |
-| Unknown loan | Fake success | Loan not found | Intentional change |
-| Blank title | Accepted | Rejected | Intentional change |
+## 4. After: web application
 
-## 10. Testing
-The old 12 characterization tests run subprocesses with temporary databases. KNOWN BUG scenarios record baseline defects. The new tests cover services, repository, validation, fines, migration and web/API behavior. The combined suite has 23 passes and no failures. New-app coverage is 61 percent. Bandit could not complete under Python 3.14 because of an installed-tool AST incompatibility.
+The new application is organized by responsibility:
 
-## 11. Tools
-Pylint reports scores and maintainability issues. Flake8 reports style issues. Radon reports complexity, with both versions averaging grade A. Bandit was attempted but could not scan because of `ast.Num` removal in Python 3.14. pytest and pytest-cov measured tests and coverage. pdoc generated HTML docs. Mermaid and the ER script show structures. Graphviz `dot` was unavailable, so package PNG generation requires `sudo apt install graphviz`.
+- `new_project/app/routers/` handles HTML forms and JSON endpoints.
+- `new_project/app/services.py` applies validation, loan limits, due dates and fines.
+- `new_project/app/repository.py` contains parameterized SQLite queries.
+- `new_project/app/database.py` creates the constrained schema and enables foreign keys.
+- `new_project/app/config.py` reads environment settings from `new_project/.env`.
+- `new_project/app/templates/` and `static/` provide the local responsive interface and cover images.
 
-## 12. Course Lab Mapping
-**Lab 1:** The terminal project and seven library features establish the legacy baseline.  
-**Lab 2:** Git repository, staged changes and `v1-old`/`v2-new` tags show version control.  
-**Lab 3:** Pylint, Flake8, Radon, SonarLint and Bandit support code and security analysis.  
-**Lab 4:** GitLens and Git Graph demonstrate software restructuring history.  
-**Lab 6:** pdoc and documentation comparison explain old and new documentation.  
-**Lab 7:** FastAPI/Jinja2 migration is the modernization and UI implementation.  
-**Lab 8:** Migration and PRAGMA-based ER diagrams demonstrate database redesign.
+Run the app with:
 
-## 13. Run and Demo
-Setup and old/new commands are in `README.md` and `docs/DEMO_CHEATSHEET.md`. The exact demo sequence is:
-1. Start old app.
-2. Show SonarLint and Bandit limitations.
-3. Start new app.
-4. Use web pages and `/docs`.
-5. Run tests and coverage.
-6. Run `compare_behaviour.py`.
-7. Show diagrams and Git history.
+```bash
+./run_new.sh
+```
 
-## 14. Limitations and Future Work
-The system is offline, single-librarian and not production deployed. CSRF protection and password-reset workflows are not implemented. Future work could add role-based users, audit logs, CSRF middleware, backups and PostgreSQL support. Automated browser screenshots could also be added.
+Open <http://127.0.0.1:8010> for the web UI and <http://127.0.0.1:8010/docs> for interactive API documentation. Its independent database is `new_project/library.db`.
 
-## 15. Conclusion
-The re-engineering produced a maintainable web system while preserving core library behavior. It makes rules testable, removes SQL injection and improves database integrity. The old bugs are kept visible in characterization tests and the comparison table.
+## 5. Re-engineering decisions
 
-## 16. References
-- FastAPI official documentation, used through installed package behavior and `/docs`.
-- SQLite documentation principles applied through foreign keys and constraints.
-- Pylint, Flake8, Radon, Bandit, pytest and pdoc package documentation.
+| Before problem | After change | Benefit |
+|---|---|---|
+| Terminal input, business rules and SQL mixed in large functions | Web routes call a service layer | Each part has a clearer responsibility |
+| SQL built from the search string | Repository uses bound SQL parameters | Search input is treated as data |
+| Tuple positions used throughout loan logic | Repository returns named row fields; domain dataclasses document entities | Field meaning is easier to follow |
+| Rules and values repeated in the old program | Central configuration and service methods | Business rules are easier to update |
+| Tables accept incomplete and inconsistent records | NOT NULL, CHECK and foreign-key constraints | Invalid records are rejected by SQLite |
+| Text-only command interface | Responsive pages, dashboard and local cover art | Librarians can use the same features through a visual interface |
+| Password stored in old source | Password is read from an ignored `.env` file | Local configuration is separate from application code |
 
-## Group Contribution
-- **M. Hassan Tariq:** Project implementation, testing and analysis - placeholder for final personal statement.
-- **Zunera Kamran:** Documentation, database and demo preparation - placeholder for final personal statement.
+Run the source-backed comparison:
+
+```bash
+.venv/bin/python show_reengineering.py
+```
+
+The script reads the real source files and prints the legacy issue method, the new service method, the old and new search SQL lines, and database constraints. It is designed to be run while explaining the refactoring during a live demo.
+
+## 6. Demo data and databases
+
+Run `./setup.sh` once. It creates the root `.venv`, installs the four runtime dependencies, creates a local librarian configuration if needed, and runs `seed_demo.py`. The seed script creates separate SQLite files in `old_project/` and `new_project/` with five books, four members and two active sample loans. The new web catalogue uses locally stored SVG artwork, so it does not depend on network images.
+
+The sample librarian password is `library-demo`. It is for local demonstration only; change it in `new_project/.env` for any non-demo use.
+
+## 7. Intentional behavior changes
+
+The new version rejects blank titles and negative copy counts, refuses to issue a book when no copy is available, reports an unknown loan instead of pretending it was returned, and uses parameterized search SQL. It also adds the dashboard and web interface. Normal issue and return operations retain the same central loan rules.
+
+## 8. Limitations and future work
+
+This is a small offline teaching application, not a production library platform. It uses a single librarian password and does not implement CSRF protection, account management, audit trails, automated backups or multi-user concurrency controls. Future work could add individual librarian accounts, CSRF tokens, richer search, audit history and automated UI checks.
+
+## 9. Course demonstration guide
+
+1. Run `./run_old.sh` and show the terminal menu and source structure.
+2. Run `.venv/bin/python show_reengineering.py` to compare real code examples.
+3. Run `./run_new.sh`, sign in with the demo password and browse the dashboard and book thumbnails.
+4. Open `/docs` to show the JSON API.
+5. Point out the two independent SQLite files and the local demo records.
+
+For exact setup and commands, see the root [README.md](README.md).
+
+## Group contribution
+
+- **M. Hassan Tariq:** Implementation and demonstration — add final contribution details.
+- **Zunera Kamran:** Review and documentation — add final contribution details.

@@ -3,18 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campus Library Manager</title>
+  <meta name="theme-color" content="#101b2d">
+  <title>{% block title %}Campus Library{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  {% if request.cookies.get("library_session") %}
-  <nav>
-    <strong>Campus Library</strong>
-    <a href="/">Dashboard</a><a href="/books">Books</a><a href="/members">Members</a>
-    <a href="/issue">Issue</a><a href="/loans">Loans</a>
-    <form action="/logout" method="post"><button type="submit">Logout</button></form>
-  </nav>
-  {% endif %}
-  <main>{% block content %}{% endblock %}</main>
+  <div class="{% if request.cookies.get('library_session') %}app-shell{% else %}public-shell{% endif %}">
+    {% if request.cookies.get("library_session") %}
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Library</span></span></a>
+      <p class="nav-caption">LIBRARY</p>
+      <nav aria-label="Main navigation">
+        <a href="/" class="nav-link"><span>⌂</span>Overview</a>
+        <a href="/books" class="nav-link"><span>▤</span>Book collection</a>
+        <a href="/members" class="nav-link"><span>♙</span>Members</a>
+        <a href="/issue" class="nav-link"><span>↗</span>Issue a book</a>
+        <a href="/loans" class="nav-link"><span>◷</span>Loans & returns</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="online-dot"></span><span>Library desk is open</span>
+        <form action="/logout" method="post"><button class="logout-button" type="submit">Sign out <span>↗</span></button></form>
+      </div>
+    </aside>
+    <div class="main-column">
+      <header class="topbar">
+        <div><span class="eyebrow">CAMPUS LIBRARY</span><span class="topbar-title">A quieter place to get things done.</span></div>
+        <span class="avatar" aria-label="Librarian">L</span>
+      </header>
+    {% endif %}
+    <main class="{% if request.cookies.get('library_session') %}page-content{% else %}login-layout{% endif %}">
+      {% block content %}{% endblock %}
+    </main>
+    {% if request.cookies.get("library_session") %}</div>{% endif %}
+  </div>
 </body>
 </html>

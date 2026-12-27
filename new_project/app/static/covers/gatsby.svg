@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+  <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#243847"/><stop offset="1" stop-color="#67817c"/></linearGradient></defs>
+  <rect width="500" height="320" fill="url(#g)"/><circle cx="360" cy="85" r="43" fill="#e8c98b"/>
+  <path d="M0 246 Q100 190 190 245 T390 232 T500 220 V320 H0" fill="#233843" opacity=".7"/>
+  <path d="M170 320 L245 124 L320 320" fill="#d9c18b" opacity=".68"/>
+  <text x="28" y="48" fill="#f4e8ca" font-family="Georgia,serif" font-size="16" letter-spacing="5">F. SCOTT FITZGERALD</text>
+  <text x="28" y="274" fill="#fff8e9" font-family="Georgia,serif" font-size="34" letter-spacing="2">THE GREAT GATSBY</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+  <rect width="500" height="320" fill="#e5ebf3"/><path d="M186 58h99q32 0 32 32v172h-99q-32 0-32-32z" fill="#8296ae"/>
+  <path d="M186 80h-28v151q0 31 30 31h30V91q0-11-10-11z" fill="#b5c2d1"/>
+  <path d="M220 105h66 M220 125h66 M220 145h50" stroke="#edf1f5" stroke-width="5" stroke-linecap="round"/>
+  <text x="250" y="286" fill="#66788e" font-family="Georgia,serif" font-size="22" text-anchor="middle">A NEW CHAPTER</text>
+</svg>

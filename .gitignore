@@ -4,5 +4,3 @@ __pycache__/
 .coverage
 htmlcov/
 new_project/.env
-new_project/library.db
-tools/reports/

@@ -50,9 +50,13 @@ def dashboard(request: Request):
     redirect = guard(request)
     if redirect:
         return redirect
-    counts = request.app.state.repository.counts()
+    repository = request.app.state.repository
+    counts = repository.counts()
     counts["overdue"] = len(request.app.state.repository.list_loans(overdue_only=True, today=date.today().isoformat()))
-    return templates.TemplateResponse("dashboard.html", {"request": request, **counts})
+    return templates.TemplateResponse(
+        "dashboard.html",
+        {"request": request, "featured_books": repository.list_books()[:3], **counts},
+    )
 
 @router.get("/books", response_class=HTMLResponse)
 def books(request: Request, search: str = ""):

@@ -1,10 +1,30 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Dashboard</h1>
+<section class="welcome reveal">
+  <div class="welcome-copy">
+    <span class="eyebrow">YOUR LIBRARY, IN GOOD ORDER</span>
+    <h1>A little more room<br>for <em>big ideas.</em></h1>
+    <p>Keep your collection moving and help every reader find their next favorite.</p>
+    <a class="button button-light" href="/issue">Issue a book <span>↗</span></a>
+  </div>
+  <div class="welcome-art" aria-hidden="true"><span class="sun"></span><span class="art-book art-book-one"></span><span class="art-book art-book-two"></span><span class="art-book art-book-three"></span><span class="art-spark">✳</span></div>
+</section>
+<div class="section-heading reveal"><div><span class="eyebrow">AT A GLANCE</span><h2>Today's overview</h2></div><span class="date-pill">✦ &nbsp; Small steps, big stories</span></div>
 <section class="stats">
-  <div class="card"><span>Books</span><strong>{{ books }}</strong></div>
-  <div class="card"><span>Members</span><strong>{{ members }}</strong></div>
-  <div class="card"><span>Active loans</span><strong>{{ active_loans }}</strong></div>
-  <div class="card"><span>Overdue</span><strong>{{ overdue }}</strong></div>
+  <article class="stat-card reveal"><span class="stat-icon icon-blue">▤</span><span class="stat-label">Titles in collection</span><strong>{{ books }}</strong><span class="stat-note">Ready to discover</span></article>
+  <article class="stat-card reveal"><span class="stat-icon icon-peach">♙</span><span class="stat-label">Registered readers</span><strong>{{ members }}</strong><span class="stat-note">Growing together</span></article>
+  <article class="stat-card reveal"><span class="stat-icon icon-green">↗</span><span class="stat-label">Books checked out</span><strong>{{ active_loans }}</strong><span class="stat-note">Out with readers</span></article>
+  <article class="stat-card reveal"><span class="stat-icon icon-rose">◷</span><span class="stat-label">Need a return</span><strong>{{ overdue }}</strong><span class="stat-note">A friendly reminder</span></article>
+</section>
+<section class="section-heading reveal"><div><span class="eyebrow">HAND-PICKED FOR YOU</span><h2>Find your next read</h2></div><a class="text-link" href="/books">Browse all books <span>→</span></a></section>
+<section class="featured-grid">
+  {% for book in featured_books %}
+  <a class="featured-book reveal" href="/books">
+    <div class="featured-cover"><img src="{{ book.cover }}" alt="Illustrated cover for {{ book.title }}" loading="lazy"><span class="availability">{% if book.copies %}Available{% else %}Checked out{% endif %}</span></div>
+    <div class="book-meta"><span class="book-author">{{ book.author }}</span><h3>{{ book.title }}</h3><span class="book-copies">{{ book.copies }} copies on the shelf</span></div>
+  </a>
+  {% else %}
+  <div class="empty-state"><h3>Your shelves are waiting</h3><p>Add a few books to start your collection.</p><a class="text-link" href="/books">Add a book →</a></div>
+  {% endfor %}
 </section>
 {% endblock %}
